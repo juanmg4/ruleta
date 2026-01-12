@@ -1,0 +1,7 @@
+# Dependencias para Analizador de Patrones de Ruleta
+# Python 3.8 - 3.12 recomendado
+
+pyautogui
+easyocr
+pygame-ce
+pillow
