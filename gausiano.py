@@ -1,33 +1,21 @@
-from PIL import Image, ImageEnhance, ImageFilter
+import cv2
+import numpy as np
+import os
+
+# Inicializar Super Resolution con EDSR (mejor calidad)
+sr = cv2.dnn_superres.DnnSuperResImpl_create()
+modelo_path = os.path.join(os.path.dirname(__file__), "EDSR_x4.pb")
+sr.readModel(modelo_path)
+sr.setModel("edsr", 4)
 
 def redimensionar(captura):
+    imagen = cv2.imread(captura)
 
-    # Abrir la imagen original
-    imagen = Image.open(captura)
+    # Super Resolution con EDSR
+    imagen = sr.upsample(imagen)
 
-    # Definir el nuevo tamaño deseado (3x zoom)
-    nuevo_ancho = 970
-    nuevo_alto = 90
+    # Unsharp mask para mejorar nitidez
+    gaussian = cv2.GaussianBlur(imagen, (0, 0), 1.5)
+    imagen = cv2.addWeighted(imagen, 1.8, gaussian, -0.8, 0)
 
-    # Redimensionar la imagen sin pérdida de calidad utilizando LANCZOS
-    imagen_redimensionada = imagen.resize((nuevo_ancho, nuevo_alto), Image.LANCZOS)
-
-    # Aplicar mejoras de contraste
-    enhancer = ImageEnhance.Contrast(imagen_redimensionada)
-    imagen_redimensionada = enhancer.enhance(1.1)
-
-    # Aumentar el brillo
-    brillo = ImageEnhance.Brightness(imagen_redimensionada)
-    imagen_redimensionada = brillo.enhance(1.2)
-
-    # Eliminación de ruido
-    # imagen_redimensionada = imagen_redimensionada.filter(ImageFilter.SMOOTH_MORE)
-    
-    # Aplicar nitidez
-    imagen_redimensionada = imagen_redimensionada.filter(ImageFilter.SHARPEN)
-
-    # Guardar la imagen redimensionada
-    imagen_redimensionada.save('imagen_redimensionada.png')
-
-    # Mostrar la imagen redimensionada (opcional)
-    #imagen_redimensionada.show()
+    cv2.imwrite('imagen_redimensionada.png', imagen)
